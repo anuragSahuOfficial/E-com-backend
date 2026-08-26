@@ -1,0 +1,14 @@
+package com.example.E_commerce_Backend.repository;
+
+
+import com.example.E_commerce_Backend.entities.Category;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.Optional;
+
+@Repository
+public interface CategoryRepository extends JpaRepository<Category, Integer> {
+    Optional<Category> findByCategoryName(String categoryName);
+}
+
