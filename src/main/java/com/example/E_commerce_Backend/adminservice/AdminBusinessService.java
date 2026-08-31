@@ -50,6 +50,7 @@ public class AdminBusinessService {
             for (OrderItem item : orderItems) {
                 // Fetch category name based on productId
                 String categoryName = productRepository.findCategoryNameByProductId(item.getProductId());
+                categoryName = categoryName != null ? categoryName : "Unknown Category";
                 categorySales.put(categoryName, categorySales.getOrDefault(categoryName, 0) + item.getQuantity());
             }
         }
@@ -84,6 +85,7 @@ public class AdminBusinessService {
             for (OrderItem item : orderItems) {
                 // Fetch category name based on productId
                 String categoryName = productRepository.findCategoryNameByProductId(item.getProductId());
+                categoryName = categoryName != null ? categoryName : "Unknown Category";
                 categorySales.put(categoryName, categorySales.getOrDefault(categoryName, 0) + item.getQuantity());
             }
         }
@@ -119,6 +121,7 @@ public class AdminBusinessService {
             for (OrderItem item : orderItems) {
                 // Fetch category name based on productId
                 String categoryName = productRepository.findCategoryNameByProductId(item.getProductId());
+                categoryName = categoryName != null ? categoryName : "Unknown Category";
                 categorySales.put(categoryName, categorySales.getOrDefault(categoryName, 0) + item.getQuantity());
             }
         }
@@ -142,6 +145,7 @@ public class AdminBusinessService {
             List<OrderItem> orderItems = orderItemRepository.findByOrderId(order.getOrderId());
             for (OrderItem item : orderItems) {
                 String categoryName = productRepository.findCategoryNameByProductId(item.getProductId());
+                categoryName = categoryName != null ? categoryName : "Unknown Category";
                 categorySales.put(categoryName, categorySales.getOrDefault(categoryName, 0) + item.getQuantity());
             }
         }

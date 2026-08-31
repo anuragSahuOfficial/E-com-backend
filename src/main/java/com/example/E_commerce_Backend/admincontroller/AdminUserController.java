@@ -42,9 +42,8 @@ public class AdminUserController {
     }
 
     @GetMapping("/getbyid")
-    public ResponseEntity<?> getUserById(@RequestBody Map<String, Integer> userRequest) {
+    public ResponseEntity<?> getUserById(@RequestParam("userId") Integer userId) {
         try {
-            Integer userId = userRequest.get("userId");
             User user = adminUserService.getUserById(userId);
             return ResponseEntity.status(HttpStatus.OK).body(user);
         } catch (IllegalArgumentException e) {

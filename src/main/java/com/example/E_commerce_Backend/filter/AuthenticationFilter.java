@@ -90,7 +90,7 @@ public class AuthenticationFilter implements Filter {
         } catch (Exception e) {
             logger.error("Unexpected error in AuthenticationFilter", e);
             //Convert requests servlet request to http servlet response.
-            sendErrorResponse((HttpServletResponse) response,
+            sendErrorResponse((HttpServletRequest) request, (HttpServletResponse) response,
                     HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
                     "Internal server error");
         }
@@ -111,7 +111,7 @@ public class AuthenticationFilter implements Filter {
         HttpServletResponse httpResponse = (HttpServletResponse) response;
 
         // ✅ Always set CORS headers on every request
-        setCORSHeaders(httpResponse);
+        setCORSHeaders(httpRequest, httpResponse);
 
 
         //Gets the current request URL path (like /api/products).
@@ -138,7 +138,7 @@ public class AuthenticationFilter implements Filter {
         // Handle preflight (OPTIONS) requests
         //"OPTIONS" → (special method used by browsers before making certain requests)
         if (httpRequest.getMethod().equalsIgnoreCase("OPTIONS")) {
-            setCORSHeaders(httpResponse);
+            setCORSHeaders(httpRequest, httpResponse);
             return;
             /*
             Browsers send OPTIONS request before POST/PUT to check if CORS is allowed.
@@ -152,7 +152,7 @@ public class AuthenticationFilter implements Filter {
         //Extracts the JWT token from browser cookies named "authToken".
         //If token exists, it will be printed (for debugging).
         if (token == null || !authService.validateToken(token)) {
-            sendErrorResponse(httpResponse, HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized: Invalid or missing token");
+            sendErrorResponse(httpRequest, httpResponse, HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized: Invalid or missing token");
             return;
             /*
             Checks if the token is present and valid using authService.
@@ -164,7 +164,7 @@ public class AuthenticationFilter implements Filter {
         String username = authService.extractUsername(token);
         Optional<User> userOptional = userRepository.findByUsername(username);
         if (userOptional.isEmpty()) {
-            sendErrorResponse(httpResponse, HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized: User not found");
+            sendErrorResponse(httpRequest, httpResponse, HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized: User not found");
             return;
             /*
             Extracts username from token payload.
@@ -182,7 +182,7 @@ public class AuthenticationFilter implements Filter {
 
         // Role-based access control
         if (requestURI.startsWith("/admin/") && role != Role.ADMIN) {
-            sendErrorResponse(httpResponse, HttpServletResponse.SC_FORBIDDEN, "Forbidden: Admin access required");
+            sendErrorResponse(httpRequest, httpResponse, HttpServletResponse.SC_FORBIDDEN, "Forbidden: Admin access required");
             return;
         }
 
@@ -193,8 +193,8 @@ public class AuthenticationFilter implements Filter {
         If role doesn’t match → returns 403 Forbidden.
          */
 
-        if (requestURI.startsWith("/api/") && role != Role.CUSTOMER) {
-            sendErrorResponse(httpResponse, HttpServletResponse.SC_FORBIDDEN, "Forbidden: Customer access required");
+        if (requestURI.startsWith("/api/") && role != Role.CUSTOMER && role != Role.ADMIN) {
+            sendErrorResponse(httpRequest, httpResponse, HttpServletResponse.SC_FORBIDDEN, "Forbidden: Customer access required");
             return;
         }
 
@@ -209,8 +209,13 @@ public class AuthenticationFilter implements Filter {
     }
 
 
-    private void setCORSHeaders(HttpServletResponse response) {
-        response.setHeader("Access-Control-Allow-Origin", ALLOWED_ORIGIN); //Tells browser which website is allowed
+    private void setCORSHeaders(HttpServletRequest request, HttpServletResponse response) {
+        String origin = request.getHeader("Origin");
+        if (origin != null && (origin.equals("http://localhost:5174") || origin.equals("http://localhost:5173"))) {
+            response.setHeader("Access-Control-Allow-Origin", origin);
+        } else {
+            response.setHeader("Access-Control-Allow-Origin", ALLOWED_ORIGIN);
+        }
         // Only http://localhost:5173 is allowed to use this backend
         response.setHeader("Vary", "Origin"); // helps avoid conflicts when multiple origins are used //Tells browser which headers can be used
         // Browser should re-check origin each time.
@@ -232,8 +237,8 @@ public class AuthenticationFilter implements Filter {
         */
     }
 
-    private void sendErrorResponse(HttpServletResponse response, int statusCode, String message) throws IOException {
-        setCORSHeaders(response);
+    private void sendErrorResponse(HttpServletRequest request, HttpServletResponse response, int statusCode, String message) throws IOException {
+        setCORSHeaders(request, response);
         response.setStatus(statusCode);
         response.getWriter().write(message);
         //Sends error message and HTTP status code to frontend (e.g. 401, 403, 500).

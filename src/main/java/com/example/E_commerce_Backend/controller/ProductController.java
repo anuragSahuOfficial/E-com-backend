@@ -19,7 +19,7 @@ import java.util.Map;
  and returns data (usually in JSON) to the frontend — for example, your React app at http://localhost:5173.
  */
 @RestController
-@CrossOrigin(origins = "http://localhost:5173", allowCredentials = "true")
+@CrossOrigin(origins = {"http://localhost:5173", "http://localhost:5174"}, allowCredentials = "true")
 @RequestMapping("/api/products")
 
 /*

@@ -14,7 +14,7 @@ import java.util.Map;
  It means methods inside this class will return data in JSON format.
 */
 @RestController
-@CrossOrigin(origins = "http://localhost:5173", allowCredentials = "true")
+@CrossOrigin(origins = {"http://localhost:5173", "http://localhost:5174"}, allowCredentials = "true")
 /*
   Allows CORS request from your frontend (React, running on port 5173).
   allowCredentials = true means browser can send cookies / auth headers.
